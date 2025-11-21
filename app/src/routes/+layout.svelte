@@ -1,12 +1,12 @@
 <script lang="ts">
 	import Header from './Header.svelte';
 	import '../app.css';
-
+	import NavBar from '$lib/components/NavBar.svelte';
 	let { children } = $props();
 </script>
 
 <div class="app">
-	<Header />
+	<NavBar/>
 
 	<main>
 		{@render children()}
