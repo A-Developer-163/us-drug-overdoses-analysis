@@ -1,1 +1,1 @@
-drop table if exists accidental_drug_deaths_2024_2012;
+drop table if exists accidental_drug_deaths;
