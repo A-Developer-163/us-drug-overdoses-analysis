@@ -1,1 +1,0 @@
-drop table if exists accidental_drug_deaths;

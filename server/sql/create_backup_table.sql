@@ -1,1 +1,0 @@
-CREATE TABLE accidental_dd_cleaned AS SELECT * FROM accidental_drug_deaths;
