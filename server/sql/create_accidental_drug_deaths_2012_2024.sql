@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS accidental_drug_deaths_2012_2024 (
     cause_of_death VARCHAR(255),
     other_significant_conditions TEXT,
     heroin VARCHAR(1),
-    heroin_death_certificate_dc VARCHAR(1),
+    -- heroin_death_certificate_dc VARCHAR(1),
     cocaine VARCHAR(1),
     fentanyl VARCHAR(1),
     fentanyl_analogue VARCHAR(1),

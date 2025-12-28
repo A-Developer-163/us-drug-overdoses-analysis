@@ -1,7 +1,7 @@
 INSERT IGNORE INTO substances (substance_name)
 VALUES 
     ('heroin'),
-    ('heroin_death_certificate_dc'),
+    -- ('heroin_death_certificate_dc'),
     ('cocaine'),
     ('fentanyl'),
     ('fentanyl_analogue'),
