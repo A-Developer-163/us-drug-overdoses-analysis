@@ -10,9 +10,9 @@
                 <!-- <i class="fa fa-caret-down"></i> -->
             </button>
             <div class="dropdown-content">
-                <a href="/vis/by-geographical-location">visualisation by Geo Location</a>
-                <a href="/vis/by-date"> visualisation by Date</a>
-                <a href="/vis/by-death-statistics">visualisation by Death statistics</a>
+                <a href="/vis/by-US-Region">visualisation by US Region</a>
+                <a href="/vis/by-substances"> visualisation by substances</a>
+                <a href="/vis/by-demographics">visualisation by demographics</a>
             </div>
         </div>
 </nav>

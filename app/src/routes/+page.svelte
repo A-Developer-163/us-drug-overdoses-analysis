@@ -1,8 +1,17 @@
 <script lang="ts">
 	import NavVisButtons from "$lib/components/NavVisButtons.svelte";
-	const navItems = [{ title: "Geographical Location",href: "/vis/by-geographical-location"},
-		{ title: "Death Statistics",href: "/vis/by-death-statistics"},
-				{ title: "Date overtime",href: "/vis/by-date"}
+	import { title } from "process";
+	const navItems = [{ title: "US Regions",href: "/vis/by-US-Region"},
+		{ title: "Statistics by Substances",href: "/vis/by-substances"},
+				{ title: "Demographics statistics",href: "/vis/by-demographics"}
+	]
+
+	const researchQ = [{title: "Dummy 1", href: "Link/to/vis"},
+		{title: "Dummy 1", href: "Link/to/vis"}
+		,{title: "Dummy 2", href: "Link/to/vis"}
+		,{title: "Dummy 3", href: "Link/to/vis"}
+		,{title: "Dummy 4", href: "Link/to/vis"}
+		,{title: "Dummy 5", href: "Link/to/vis"}
 	]
 </script>
 
@@ -13,9 +22,7 @@
 
 <section>
 	<h1>
-		
-
-		to your new<br />SvelteKit app
+		Interactivitely View CDC data from : <a href="">link</a> 
 	</h1>
 	<div>
 		<h2> View Accidental drug death data by: </h2>
@@ -24,6 +31,15 @@
 				<NavVisButtons href={item.href} title={item.title} />
 			{/each}
 		</div>
+	</div>
+
+	<div>
+		<h2> View research questions</h2>
+		<ul>
+		{#each researchQ as item }
+				<li><a href="{item.href}"> {item.title}</a></li>
+		{/each}
+			</ul>
 	</div>
 
 </section>

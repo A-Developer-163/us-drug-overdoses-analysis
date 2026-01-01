@@ -1,10 +1,11 @@
 <svelte:head>
-	<title>visualisation by date</title>
+	<title>visualisation by demographics</title>
 	<meta name="description" content="About this app" />
 </svelte:head>
 
 <div class="text-column">
-	<h1>Geographical location visualisation</h1>
+	<h1>Death drill-down information visualisation</h1>
+
 	<p>
 		This is a <a href="https://svelte.dev/docs/kit">SvelteKit</a> app. You can make your own by typing
 		the following into your command line and following the prompts:
