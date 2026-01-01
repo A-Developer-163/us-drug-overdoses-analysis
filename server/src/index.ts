@@ -1,10 +1,16 @@
 // src/index.ts
 import express, { Request, Response } from 'express';
+import cors from 'cors';
+import path from 'path';
 import pool from './db';
-import { User, DrugFatality } from './types';
+import { DrugFatality } from './types';
+import dataRouter from './routes/api';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Path to svelte build
+// const DIST_PATH = path.join(__dirname, '../../client/public');
 
 app.use(express.json());
 
@@ -22,41 +28,13 @@ app.use((req, res, next) => {
 
   next();
 });
-// -----------------------------
+// ----------Routes-------------------
+
+app.use('/api/v1', dataRouter);
 
 // Example Route: Get all fatalities
-app.get('/fatalities', async (req: Request, res: Response) => {
-  try {
-    // The 'await' waits for the query to finish
-    // We cast the result type to <User[]> to satisfy TypeScript
-    const [rows] = await pool.query<DrugFatality[]>('SELECT * FROM drug_fatalities');
-    
-    res.json({
-      success: true,
-      data: rows
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Database Error' });
-  }
-});
 
-// Example Route: Get user by ID
-app.get('/fatalities/:id', async (req: Request, res: Response) => {
-  const { id } = req.params;
-  try {
-    const [rows] = await pool.query<DrugFatality[]>('SELECT * FROM drug_fatalities WHERE fatality_id = ?', [id]);
 
-    if (rows.length === 0) {
-      return res.status(404).json({ success: false, message: 'Fatality not found' });
-    }
-
-    res.json({ success: true, data: rows[0] });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Database Error' });
-  }
-});
 
 // Start Server
 app.listen(PORT, () => {
