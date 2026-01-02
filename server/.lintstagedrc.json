@@ -1,0 +1,6 @@
+{
+  "my-project/**/*.{ts,tsx}": [
+    "eslint --fix",
+    "prettier --write"
+  ]
+}
