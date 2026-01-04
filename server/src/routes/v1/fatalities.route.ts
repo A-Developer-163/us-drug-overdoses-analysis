@@ -3,7 +3,7 @@ import { Router } from "express"
 import {
 	listFatalities,
 	getFatalityById,
-} from "../../controllers/v1/fatalities.controller"
+} from "../../controllers/v1/fatalities.controller.ts"
 
 const router = Router()
 

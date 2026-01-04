@@ -1,8 +1,8 @@
 // src/routes/fatalities.ts
 import { Router, Request, Response } from "express"
 // Ensure you import your database pool and type definitions
-import pool from "../../db" // Adjust path as needed
-import { FatalitySubstance } from "../../types" // Adjust path as needed
+import pool from "../../db.ts" // Adjust path as needed
+import { FatalitySubstance } from "../../types.ts" // Adjust path as needed
 
 const router = Router()
 

@@ -1,10 +1,6 @@
 // src/index.ts
-import express, { Request, Response } from "express"
-import cors from "cors"
-import path from "path"
-import pool from "./db"
-import { DrugFatality } from "./types"
-import dataRouter from "./routes/api"
+import express, { type Request, type Response } from "express"
+import dataRouter from "./routes/api.ts"
 
 const app = express()
 const PORT = process.env.PORT || 3000

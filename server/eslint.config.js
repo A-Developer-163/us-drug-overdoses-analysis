@@ -6,56 +6,61 @@ import unusedImportsPlugin from 'eslint-plugin-unused-imports';
 import globals from 'globals';
 
 export default [
-  // 1. Ignore files (Optional, but recommended)
   { ignores: ['dist', 'node_modules', 'build'] },
 
-  // 2. Base JS Config
+  // 1. Base JS Config
   js.configs.recommended,
 
-  // 3. TypeScript Config
+  // 2. TypeScript Config
   ...tseslint.configs.recommended,
 
-  // 4. Prettier (Must be after TS config to override conflicts)
+  // 3. Prettier
   prettierConfig,
 
-  // 5. Global Environment Settings (replaces "env" in old config)
+  // 4. Global Settings & Parser Options
   {
+    // We add parserOptions here to enable TS extension imports if needed
     languageOptions: {
       globals: {
-        ...globals.node,   // CommonJS/Node globals (process, require)
-        ...globals.es2020, // ES2020 globals
+        ...globals.node,
+        ...globals.es2020,
+      },
+      parserOptions: {
+        allowImportingTsExtensions: true, 
       },
     },
   },
 
-  // 6. Custom Rules & Plugins
+  // 5. Plugin Settings & Rules
   {
     plugins: {
       import: importPlugin,
       'unused-imports': unusedImportsPlugin,
     },
     
-    // Settings required for the 'import' plugin to work with TS paths
     settings: {
       'import/resolver': {
+        // This requires: npm install -D eslint-import-resolver-typescript
         typescript: true,
         node: true,
       },
     },
 
     rules: {
-      // --- Your Original Rules ---
-      'no-undef': 'off', // Off because TS handles this better
+      'no-undef': 'off',
+      
+      // TypeScript Rules
       '@typescript-eslint/no-floating-promises': 'error',
+      
+      // General Code Rules
       'no-console': 'warn',
       'eqeqeq': 'error',
 
-      // --- Plugin: unused-imports Configuration ---
-      // Turn off the native TS unused-vars to avoid double warnings
+      // --- REMOVED 'allowImportingTsExtensions' from here ---
+
+      // --- Plugin: unused-imports ---
       '@typescript-eslint/no-unused-vars': 'off', 
       'unused-imports/no-unused-imports': 'error',
-      
-      // Automatically remove unused variables (optional, strictly for imports use 'no-unused-imports')
       'unused-imports/no-unused-vars': [
         'warn',
         {
@@ -66,7 +71,7 @@ export default [
         },
       ],
 
-      // --- Plugin: import Configuration (Optional, adds nice ordering) ---
+      // --- Plugin: import ---
       'import/order': [
         'error',
         {

@@ -1,6 +1,6 @@
 // src/services/fatality.service.ts
-import pool from "../../db"
-import { DrugFatality } from "../../types"
+import pool from "../../db.ts"
+import type { DrugFatality } from "../../types.ts"
 
 class FatalityService {
 	/**

@@ -1,6 +1,6 @@
 // src/controllers/fatality.controller.ts
-import { Request, Response } from "express"
-import FatalityService from "../../services/v1/fatalities.service"
+import type { Request, Response } from "express"
+import FatalityService from "../../services/v1/fatalities.service.ts"
 
 /**
  * GET /fatalities

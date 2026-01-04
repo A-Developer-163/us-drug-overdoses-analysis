@@ -1,5 +1,5 @@
 // src/types.ts
-import { RowDataPacket } from "mysql2"
+import type { RowDataPacket } from "mysql2"
 type SexType = "Female" | "Male"
 
 export interface DrugFatality extends RowDataPacket {

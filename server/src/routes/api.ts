@@ -1,6 +1,6 @@
 // src/routes/api.ts
 import { Router } from "express"
-import fatalitiesRouter from "./v1/fatalities.route" // Import the router you made earlier
+import fatalitiesRouter from "./v1/fatalities.route.ts" // Import the router you made earlier
 
 const router = Router()
 
@@ -9,6 +9,5 @@ const router = Router()
 router.use("/fatalities", fatalitiesRouter)
 
 // You can add other routers here easily, e.g.:
-// router.use('/users', usersRouter);
 
 export default router
