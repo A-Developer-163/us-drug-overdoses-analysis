@@ -1,26 +1,53 @@
-<svelte:head>
-	<title>visualisation by demographics</title>
-	<meta name="description" content="About this app" />
-</svelte:head>
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { fetchFatalities, fetchFatality, type DrugFatality } from '$lib/api';
 
-<div class="text-column">
-	<h1>Death drill-down information visualisation</h1>
+	// Example 1 – load the whole list
+	let fatalityList: DrugFatality[] = [];
+	let listError: string | null = null;
 
-	<p>
-		This is a <a href="https://svelte.dev/docs/kit">SvelteKit</a> app. You can make your own by typing
-		the following into your command line and following the prompts:
-	</p>
+	onMount(async () => {
+		try {
+			fatalityList = await fetchFatalities();
+		} catch (e) {
+			listError = (e as Error).message;
+		}
+	});
 
-	<pre>npx sv create</pre>
+	// Example 2 – load a single record (maybe via a route param)
+	export let fatalityId: string | number;
+	let singleFatality: DrugFatality | null = null;
+	let singleError: string | null = null;
 
-	<p>
-		The page you're looking at is purely static HTML, with no client-side interactivity needed.
-		Because of that, we don't need to load any JavaScript. Try viewing the page's source, or opening
-		the devtools network panel and reloading.
-	</p>
+	$: if (fatalityId) {
+		(async () => {
+			try {
+				singleFatality = await fetchFatality(fatalityId);
+				singleError = null;
+			} catch (e) {
+				singleFatality = null;
+				singleError = (e as Error).message;
+			}
+		})();
+	}
+</script>
 
-	<p>
-		The <a href="/sverdle">Sverdle</a> page illustrates SvelteKit's data loading and form handling. Try
-		using it with JavaScript disabled!
-	</p>
-</div>
+{#if listError}
+	<p class="error">❌ {listError}</p>
+{:else}
+	<ul>
+		{#each fatalityList as f}
+			<li>{f.fatality_id}</li>
+		{/each}
+	</ul>
+{/if}
+
+{#if fatalityId}
+	{#if singleError}
+		<p class="error">❌ {singleError}</p>
+	{:else if singleFatality}
+		<h2>Fatality #{singleFatality.fatality_id}</h2>
+		<!-- render whatever fields you have -->
+		<pre>{JSON.stringify(singleFatality, null, 2)}</pre>
+	{/if}
+{/if}

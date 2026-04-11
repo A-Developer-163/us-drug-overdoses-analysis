@@ -5,12 +5,11 @@
 </script>
 
 <div class="app">
-	<NavBar/>
+	<NavBar />
 
 	<main>
 		{@render children()}
 	</main>
 
-	<Footer/>
+	<Footer />
 </div>
-
