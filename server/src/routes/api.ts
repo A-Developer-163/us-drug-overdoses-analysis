@@ -1,13 +1,10 @@
-// src/routes/api.ts
-import { Router } from "express"
-import fatalitiesRouter from "./v1/fatalities.route.ts" // Import the router you made earlier
+import { Router } from "express";
+import fatalitiesRouter from "./v1/fatalities.route.ts";
+import dashboardRouter from "./v1/dashboard.routes.ts";
 
-const router = Router()
+const router = Router();
 
-// Mount the fatalities router at the '/fatalities' path
-// This combination results in: /api/fatalities
-router.use("/fatalities", fatalitiesRouter)
+router.use("/fatalities", fatalitiesRouter);
+router.use("/dashboard", dashboardRouter);
 
-// You can add other routers here easily, e.g.:
-
-export default router
+export default router;

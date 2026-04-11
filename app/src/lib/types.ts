@@ -1,6 +1,6 @@
 // src/types.ts
 
-type SexType = 'Female' | 'Male';
+type SexType = 'Female' | 'Male' | 'Other' | 'Unknown';
 
 export interface DrugFatality {
 	fatality_id: number; // Auto-incrementing IDs in SQL are usually numbers

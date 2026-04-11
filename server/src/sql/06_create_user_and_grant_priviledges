@@ -1,0 +1,13 @@
+-- ================================================================================
+--  CREATE USER ACCOUNT
+-- ================================================================================
+CREATE USER 'web_app_user'@'localhost' IDENTIFIED BY 'pass123';
+
+GRANT SELECT ON accidental_drug_db.drug_fatalities TO 'web_app_user'@'localhost';
+GRANT SELECT ON accidental_drug_db.fatality_locations TO 'web_app_user'@'localhost';
+GRANT SELECT ON accidental_drug_db.states TO 'web_app_user'@'localhost';
+GRANT SELECT ON accidental_drug_db.races TO 'web_app_user'@'localhost';
+GRANT SELECT ON accidental_drug_db.fatality_substances TO 'web_app_user'@'localhost';
+GRANT SELECT ON accidental_drug_db.substances TO 'web_app_user'@'localhost';
+
+FLUSH PRIVILEGES;

@@ -1,6 +1,6 @@
 // src/types.ts
 import type { RowDataPacket } from "mysql2"
-type SexType = "Female" | "Male"
+type SexType = "Female" | "Male" | "Other" | "Unknown"
 
 export interface DrugFatality extends RowDataPacket {
 	fatality_id: number // Auto-incrementing IDs in SQL are usually numbers
