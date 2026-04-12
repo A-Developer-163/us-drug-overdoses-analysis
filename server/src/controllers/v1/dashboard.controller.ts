@@ -1,8 +1,7 @@
 import { Request, Response } from 'express';
-import DemographicsService from '../../services/v1/demographics.service.js';
-import SubstancesService from '../../services/v1/substances.service.js';
+import DemographicsService from '../../services/v1/demographics.service';
+import SubstancesService from '../../services/v1/substances.service';
 
-// Demographics Controllers
 export const getDemographics = async (req: Request, res: Response): Promise<void> => {
 	try {
 		const data = await DemographicsService.getDashboardData(req.query);
@@ -15,7 +14,9 @@ export const getDemographics = async (req: Request, res: Response): Promise<void
 
 export const getRegions = async (req: Request, res: Response): Promise<void> => {
 	try {
-		const data = await DemographicsService.getRegionalData(req.query);
+		// Remove state_code - regions span multiple states, so state filtering doesn't apply
+		const { state_code, ...filters } = req.query;
+		const data = await DemographicsService.getRegionalData(filters);
 		res.json({ success: true, data });
 	} catch (error) {
 		console.error('Error fetching regional data:', error);
@@ -23,7 +24,6 @@ export const getRegions = async (req: Request, res: Response): Promise<void> => 
 	}
 };
 
-// Substances Controllers
 export const getSubstances = async (req: Request, res: Response): Promise<void> => {
 	try {
 		const data = await SubstancesService.getDashboardData(req.query);
