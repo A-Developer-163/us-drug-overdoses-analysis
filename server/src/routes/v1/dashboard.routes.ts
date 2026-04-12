@@ -3,7 +3,7 @@ import {
 	getDemographics,
 	getSubstances,
 	getRegions
-} from '../../controllers/v1/dashboard.controller.js';
+} from '../../controllers/v1/dashboard.controller';
 
 const router = Router();
 

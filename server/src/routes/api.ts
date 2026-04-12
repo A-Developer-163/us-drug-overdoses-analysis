@@ -1,6 +1,6 @@
 import { Router } from "express";
-import fatalitiesRouter from "./v1/fatalities.route.ts";
-import dashboardRouter from "./v1/dashboard.routes.ts";
+import fatalitiesRouter from "./v1/fatalities.route";
+import dashboardRouter from "./v1/dashboard.routes";
 
 const router = Router();
 

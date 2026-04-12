@@ -1,5 +1,5 @@
 import express from "express";
-import dataRouter from "./routes/api.ts";
+import dataRouter from "./routes/api";
 
 const app = express();
 const PORT = process.env.PORT || 3000;

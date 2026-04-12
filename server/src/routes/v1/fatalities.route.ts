@@ -1,13 +1,12 @@
-// src/routes/fatalities.ts
-import { Router } from "express"
+import { Router } from "express";
 import {
 	listFatalities,
 	getFatalityById,
-} from "../../controllers/v1/fatalities.controller.ts"
+} from "../../controllers/v1/fatalities.controller";
 
-const router = Router()
+const router = Router();
 
-router.get("/", listFatalities) // GET /fatalities
-router.get("/:id", getFatalityById) // GET /fatalities/:id
+router.get("/", listFatalities);
+router.get("/:id", getFatalityById);
 
-export default router
+export default router;

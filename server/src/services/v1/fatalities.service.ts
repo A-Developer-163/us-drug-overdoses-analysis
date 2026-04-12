@@ -1,35 +1,26 @@
-// src/services/fatality.service.ts
-import pool from "../../db.ts"
-import type { DrugFatality } from "../../types.ts"
+import pool from "../../db";
+import type { DrugFatality } from "../../types";
 
 class FatalityService {
-	/**
-	 * Returns all rows from `drug_fatalities`.
-	 */
 	static async getAll(): Promise<DrugFatality[]> {
-		// Using `execute` (or `query` – both fine) returns the rows typed as generic.
 		const [rows] = await pool.execute<DrugFatality[]>(
 			"SELECT * FROM drug_fatalities",
-		)
-		return rows
+		);
+		return rows;
 	}
 
-	/**
-	 * Returns a single fatality or null if not found.
-	 */
 	static async getById(id: number): Promise<DrugFatality | null> {
 		const [rows] = await pool.execute<DrugFatality[]>(
 			"SELECT * FROM drug_fatalities WHERE fatality_id = ?",
 			[id],
-		)
+		);
 
 		if (rows.length === 0) {
-			return null
+			return null;
 		}
 
-		// Because we used a generic that returns an array, TypeScript knows rows[0] is DrugFatality
-		return rows[0]
+		return rows[0];
 	}
 }
 
-export default FatalityService
+export default FatalityService;
