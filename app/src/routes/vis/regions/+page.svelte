@@ -10,9 +10,6 @@
 
   onMount(async () => {
     try {
-     
-      console.log("Fetching from: /api/v1/dashboard/regions");
-
       const response = await fetch('/api/v1/dashboard/regions');
       
       
@@ -21,7 +18,6 @@
       }
 
       regionalData = await response.json();
-      console.log(regionalData)
     } catch (err) {
       console.error(err);
       error = err.message;

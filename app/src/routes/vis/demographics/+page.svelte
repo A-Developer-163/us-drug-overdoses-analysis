@@ -15,9 +15,6 @@
 
   onMount(async () => {
     try {
-      
-      console.log("Fetching from: /api/v1/dashboard/demographics");
-
       const response = await fetch('/api/v1/dashboard/demographics');
       
       if (!response.ok) {
@@ -25,7 +22,6 @@
       }
 
       dashboardData = await response.json();
-      console.log(dashboardData)
     } catch (err) {
       console.error(err);
       error = err.message;
