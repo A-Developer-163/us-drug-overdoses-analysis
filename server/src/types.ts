@@ -2,6 +2,18 @@
 import type { RowDataPacket } from "mysql2"
 type SexType = "Female" | "Male" | "Other" | "Unknown"
 
+export interface PaginatedResponse<T> {
+	data: T[]
+	pagination: {
+		page: number
+		limit: number
+		total: number
+		totalPages: number
+		hasNext: boolean
+		hasPrev: boolean
+	}
+}
+
 export interface DrugFatality extends RowDataPacket {
 	fatality_id: number // Auto-incrementing IDs in SQL are usually numbers
 	age: number | null // int allows null
