@@ -1,0 +1,12 @@
+node_modules
+.svelte-kit
+build
+dist
+.git
+.gitignore
+.env
+.env.local
+.DS_Store
+coverage
+*.log
+.husky
