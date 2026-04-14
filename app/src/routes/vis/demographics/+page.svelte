@@ -1,12 +1,13 @@
 <script>
   import { onMount } from 'svelte';
-  
+
   import MonthlyTrend from '$lib/components/visualisations/MonthlyTrend.svelte';
   import SeasonalTrend from '$lib/components/visualisations/SeasonalTrend.svelte';
   import StateBreakdown from '$lib/components/visualisations/StateBreakdown.svelte';
   import TopAgeGroup from '$lib/components/visualisations/TopAgeGroup.svelte';
   import PolysubstanceMap from '$lib/components/visualisations/PolysubstanceMap.svelte';
   import TopComorbidities from '$lib/components/visualisations/TopComorbidities.svelte';
+  import LoadingSpinner from '$lib/components/LoadingSpinner.svelte';
 
   // State to hold the API data
   let dashboardData = {};
@@ -16,7 +17,7 @@
   onMount(async () => {
     try {
       const response = await fetch('/api/v1/dashboard/demographics');
-      
+
       if (!response.ok) {
         throw new Error(`Server responded with ${response.status}`);
       }
@@ -37,8 +38,13 @@
 
   <!-- LOADING STATE -->
   {#if loading}
+    <LoadingSpinner message="Loading demographics data..." />
+
+  {:else if error}
     <div class="p-10 text-center bg-white rounded-lg shadow-sm">
-      <p class="text-gray-500">Loading dashboard data...</p>
+      <p class="text-red-600 font-bold text-lg">Error loading data</p>
+      <p class="text-gray-600 mt-2">{error}</p>
+      <p class="text-sm text-gray-400 mt-1">Check the console (F12) for more details.</p>
     </div>
 
   {:else}

@@ -1,7 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import RegionalTrendChart from '$lib/components/visualisations/RegionalTrendChart.svelte';
-  import { json } from '@sveltejs/kit';
+  import LoadingSpinner from '$lib/components/LoadingSpinner.svelte';
 
   // State to hold the API data
   let regionalData = {};
@@ -11,8 +11,8 @@
   onMount(async () => {
     try {
       const response = await fetch('/api/v1/dashboard/regions');
-      
-      
+
+
       if (!response.ok) {
         throw new Error(`Server responded with ${response.status}`);
       }
@@ -23,7 +23,7 @@
       error = err.message;
     } finally {
       loading = false;
-      
+
     }
   });
 </script>
@@ -33,15 +33,14 @@
   <p class="text-gray-600 mb-6">Trends aggregated by US Census Region.</p>
 
   {#if loading}
-    <div class="p-10 text-center bg-white rounded-lg shadow-sm">
-      <p class="text-gray-500">Loading regional data...</p>
-    </div>
+    <LoadingSpinner message="Loading regional data..." />
 
   {:else if error}
     <div class="p-10 text-center bg-white rounded-lg shadow-sm">
-      <p class="text-red-600 font-bold">Error: {error}</p>
-      <p class="text-gray-600 mt-2">Check the console (F12) for more details.</p>
-      <p class="text-sm text-gray-400 mt-1">Ensure the backend is running on port 3000.</p>
+      <p class="text-red-600 font-bold text-lg">Error loading data</p>
+      <p class="text-gray-600 mt-2">{error}</p>
+      <p class="text-sm text-gray-400 mt-1">Check the console (F12) for more details.</p>
+      <p class="text-sm text-gray-400">Ensure the backend is running on port 3000.</p>
     </div>
 
   {:else}

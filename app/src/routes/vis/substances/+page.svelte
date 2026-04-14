@@ -1,9 +1,10 @@
 <script>
   import { onMount } from 'svelte';
-  
+
 
   import Top5Substances from '$lib/components/visualisations/Top5Substances.svelte';
   import CommonCombinations from '$lib/components/visualisations/CommonCombinations.svelte';
+  import LoadingSpinner from '$lib/components/LoadingSpinner.svelte';
 
   // State to hold the API data
   let dashboardData = {};
@@ -13,7 +14,7 @@
   onMount(async () => {
     try {
       const response = await fetch('/api/v1/dashboard/substances');
-      
+
       if (!response.ok) {
         throw new Error(`Server responded with ${response.status}`);
       }
@@ -34,8 +35,13 @@
 
   <!-- LOADING STATE -->
   {#if loading}
+    <LoadingSpinner message="Loading substance data..." />
+
+  {:else if error}
     <div class="p-10 text-center bg-white rounded-lg shadow-sm">
-      <p class="text-gray-500">Loading substance data...</p>
+      <p class="text-red-600 font-bold text-lg">Error loading data</p>
+      <p class="text-gray-600 mt-2">{error}</p>
+      <p class="text-sm text-gray-400 mt-1">Check the console (F12) for more details.</p>
     </div>
 
   <!-- DATA STATE -->
