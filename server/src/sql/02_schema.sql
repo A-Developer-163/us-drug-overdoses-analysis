@@ -77,7 +77,7 @@ CREATE TABLE IF NOT EXISTS drug_fatalities (
     age INT UNSIGNED,
     race_id INT UNSIGNED, 
     ethnicity_id INT UNSIGNED,
-    sex ENUM('Female', 'Male') DEFAULT NULL,
+    sex ENUM('Female', 'Male', 'Other', 'Unknown') DEFAULT NULL,
     incident_date DATE NOT NULL,
     date_type_id INT UNSIGNED NOT NULL,
     description_of_injury TEXT,
