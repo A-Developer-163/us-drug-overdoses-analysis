@@ -1,16 +1,14 @@
-<script lang="ts">
-	import NavBar from '$lib/components/NavBar.svelte';
-	import Footer from '$lib/components/Footer.svelte';
+<script>
+	import favicon from '$lib/assets/favicon.svg';
+	import '../app.css';
+	import Navbar from '$lib/components/Navbar.svelte';
 	let { children } = $props();
 </script>
 
-<div class="app">
-	<NavBar/>
-
-	<main>
-		{@render children()}
-	</main>
-
-	<Footer/>
+<svelte:head>
+	<link rel="icon" href={favicon} />
+</svelte:head>
+<Navbar />
+<div class="pt-20 pb-10 min-h-screen bg-gray-50 font-sans text-gray-800">
+{@render children()}
 </div>
-

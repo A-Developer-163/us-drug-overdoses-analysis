@@ -11,6 +11,18 @@ const dirname =
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
 	plugins: [tailwindcss(), sveltekit()],
+	server: {
+		proxy: {
+			// Forward any request starting with /api to the Express server
+			'/api/v1': {
+				target: 'http://localhost:3300',
+				changeOrigin: true,
+				secure: false
+				// optional: rewrite the path (keep /api prefix)
+				// rewrite: (path) => path.replace(/^\/api/, '/api')
+			}
+		}
+	},
 	test: {
 		expect: {
 			requireAssertions: true
