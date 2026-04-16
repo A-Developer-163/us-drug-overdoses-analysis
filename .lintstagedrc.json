@@ -1,5 +1,8 @@
 {
-  "server/**/*.{ts,js}": ["prettier --write"],
+  "config": {
+    "ignore": ["server/node_modules/**/*.json"]
+  },
+  "*.md": ["prettier --write"],
   "app/**/*.{svelte,ts,js}": ["prettier --write"],
-  "*.{json,md}": ["prettier --write"]
+  "server/**/*.{ts,js}": ["prettier --write"]
 }
