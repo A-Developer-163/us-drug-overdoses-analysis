@@ -8,11 +8,21 @@ name = "accidental_drug_deaths_dataset_cleaning"
 version = "0.0.1"
 requires-python = ">=3.9"
 dependencies = [
-    "pandas>=2.0.0",
-    "numpy>=1.24.0",
-    "python-dotenv>=1.0.0",
-    "rich>=13.0.0",
-    "regex>=2023.0.0",
+    "pandas==3.0.2",
+    "python-dotenv==1.2.2",
+    "python-dateutil==2.9.0.post0",
+    "regex==2026.4.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ipython==9.10.1",
+    "ipykernel==7.2.0",
+    "jupyter-client==8.8.0",
+    "jupyter-core==5.9.1",
+    "matplotlib-inline==0.2.1",
+    "debugpy==1.8.20",
+    "rich==15.0.0",
 ]
 
 [tool.setuptools.packages.find]

@@ -2,7 +2,6 @@ from __future__ import annotations
 import pandas as pd
 from rich.console import Console
 from rich.table import Table
-from typing import Literal
 from typing import Dict, Literal, Tuple
 
 class StateCountyCityValidator:
