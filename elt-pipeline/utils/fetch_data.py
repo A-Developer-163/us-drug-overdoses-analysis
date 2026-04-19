@@ -32,7 +32,8 @@ class DataFetcher:
         # Use DATA_DIR from environment, or default to ./data
         if data_dir is None:
             data_dir = os.getenv("DATA_DIR", "./data")
-        self.data_dir = Path(data_dir).expanduser().resolve()
+        # Don't use resolve() to avoid Windows/WSL path issues
+        self.data_dir = Path(data_dir).expanduser()
         self.data_dir.mkdir(parents=True, exist_ok=True)
 
     def scrape_dataset_metadata(self, dataset_url: str) -> Dict[str, Any]:
@@ -330,6 +331,11 @@ DATA_SOURCES = {
         "csv_url": "https://data.ct.gov/api/views/rybz-nyjw/rows.csv?accessType=DOWNLOAD",
         "dataset_url": "https://catalog.data.gov/dataset/accidental-drug-related-deaths-2012-2024",
         "filename": "Accidental_Drug_Related_Deaths_2012-2024.csv"
+    },
+    "location_validation": {
+        "csv_url": "https://data.transportation.gov/api/views/eek5-pv8d/rows.csv?accessType=DOWNLOAD",
+        "dataset_url": "https://data.transportation.gov/Railroads/State-County-and-City-FIPS-Reference-Table/eek5-pv8d/about_data",
+        "filename": "State,_County_and_City_FIPS_Reference_Table_20260419.csv"
     }
 }
 
