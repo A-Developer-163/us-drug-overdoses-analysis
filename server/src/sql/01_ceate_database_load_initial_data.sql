@@ -133,13 +133,13 @@ IGNORE 1 LINES
 );
 
 -- Import location reference data
-LOAD DATA LOCAL INFILE 'C:/project/data/State_County_and_City.csv'
+LOAD DATA LOCAL INFILE 'data/State,_County_and_City_FIPS_Reference_Table_20260419.csv'
 INTO TABLE us_state_county_city
-FIELDS TERMINATED BY ','
+FIELDS TERMINATED BY ',' ENCLOSED BY '"'
 LINES TERMINATED BY '\n'
 IGNORE 1 ROWS
-(@state_name, county, city, state_code)
-SET state_code = state_code;
+(@state_name, @county_name, @city_name, @state_code, @state_fips, @county_code, @stcnty_fips, @city_code, @stcntycity_fips)
+SET county = @county_name, city = @city_name, state_code = @state_code;
 
 -- ============================================================
 -- DATA CLEANING & NORMALIZATION

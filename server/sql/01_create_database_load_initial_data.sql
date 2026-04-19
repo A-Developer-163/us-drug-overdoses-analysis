@@ -122,12 +122,13 @@ sertraline, tapentadol, topiramate, u_47700, zolpidem);
 
 
 
-LOAD DATA LOCAL INFILE 'E:/Programming/Uni Programming/Oct-Apr-2025 retake/DADT-midterms/server/data/State_County_and_City.csv'
+LOAD DATA LOCAL INFILE 'data/State,_County_and_City_FIPS_Reference_Table_20260419.csv'
 INTO TABLE us_state_county_city
-FIELDS TERMINATED BY ',' 
+FIELDS TERMINATED BY ',' ENCLOSED BY '"'
 LINES TERMINATED BY '\n'
-IGNORE 1 LINES;
--- (state_code,county, city);
+IGNORE 1 LINES
+(@state_name, @county_name, @city_name, @state_code, @state_fips, @county_code, @stcnty_fips, @city_code, @stcntycity_fips)
+SET county = @county_name, city = @city_name, state_code = @state_code;
 
 show global variables like 'local_infile';
 SET GLOBAL local_infile = 0;
