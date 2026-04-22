@@ -12,6 +12,9 @@ beautifulsoup4==4.12.3
 # Environment
 python-dotenv==1.2.2
 
+# Database
+mysql-connector-python==9.1.0
+
 # Visualization/Display
 rich==15.0.0
 

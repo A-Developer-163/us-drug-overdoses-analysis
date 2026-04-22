@@ -91,9 +91,8 @@ import_data() {
 
     check_env_vars "DB_HOST" "DB_PORT" "DB_USER" "DB_PASSWORD" "DB_NAME"
 
-    # Import script would go here
-    warn "Database import not yet implemented"
-    # python /app/utils/import_to_database.py
+    # Run the import script
+    python /app/utils/import_to_database.py
 
     # Mark success
     touch /app/logs/last_import_success
