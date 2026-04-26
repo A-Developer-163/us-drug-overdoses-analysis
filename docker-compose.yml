@@ -63,8 +63,36 @@ services:
     networks:
       - app-network
 
+  # ELT Pipeline (Data processing)
+  elt-pipeline:
+    build:
+      context: ./elt-pipeline
+      dockerfile: Dockerfile
+    container_name: us-drug-elt
+    restart: "no"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-druguser}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME:-accidental_drug_db}
+      SKIP_VALIDATION: ${ELT_SKIP_VALIDATION:-false}
+    volumes:
+      - ./elt-pipeline/data:/app/data
+      - elt-pipeline-logs:/app/logs
+      - ./elt-pipeline/.env:/app/.env:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - app-network
+    profiles:
+      - elt  # Only start with: docker-compose --profile elt up
+
 volumes:
   mysql_data:
+    driver: local
+  elt-pipeline-logs:
     driver: local
 
 networks:

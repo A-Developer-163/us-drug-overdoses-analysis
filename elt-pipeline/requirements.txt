@@ -1,0 +1,28 @@
+# ELT Pipeline Dependencies
+# Data processing
+pandas==3.0.2
+numpy==2.4.4
+python-dateutil==2.9.0.post0
+
+# Web requests
+requests==2.32.0
+urllib3==2.6.3
+beautifulsoup4==4.12.3
+
+# Environment
+python-dotenv==1.2.2
+
+# Database
+mysql-connector-python==9.1.0
+
+# Visualization/Display
+rich==15.0.0
+
+# Type hints
+typing_extensions==4.15.0
+
+# Optional: Jupyter for development
+jupyter_core==5.9.1
+jupyter_client==8.8.0
+ipython==9.10.1
+ipykernel==7.2.0

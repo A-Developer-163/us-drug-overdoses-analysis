@@ -14,7 +14,6 @@ RACE_MAP = {
     "Black or African American / American Indian Lenni‑Lenap": "Black",
     "Black or African American / American Indian Lenni​-​Lenape": "Black",
     "Black or African American / American Indian Lenni Lenape": "Black",
-    #" Black Or African American / American Indian Lenni Lenape": "Black",
     "Other (Specify) Haitian": "Black",
 
     # – White --------------------------------------------------------
