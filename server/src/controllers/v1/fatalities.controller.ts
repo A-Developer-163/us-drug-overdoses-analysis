@@ -1,5 +1,10 @@
-import type { Request, Response } from "express";
-import FatalityService from "../../services/v1/fatalities.service";
+import type { Request, Response } from "express"
+import FatalityService from "../../services/v1/fatalities.service"
+import {
+	handleSuccess,
+	handleServerError,
+	handleClientError,
+} from "../../util/response"
 
 export const listFatalities = async (
 	req: Request,
@@ -7,51 +12,57 @@ export const listFatalities = async (
 ): Promise<void> => {
 	try {
 		// Parse query parameters
-		const page = Math.max(1, Number(req.query.page) || 1);
-		const limit = Math.min(500, Math.max(1, Number(req.query.limit) || 50));
-		const sort = req.query.sort as string;
-		const order = (req.query.order as string)?.toUpperCase() === "DESC" ? "DESC" : "ASC";
+		const { config } = await import("../../config")
+		const page = Math.max(1, Number(req.query.page) || 1)
+		const limit = Math.min(
+			config.pagination.maxLimit,
+			Math.max(
+				config.pagination.minLimit,
+				Number(req.query.limit) || config.pagination.defaultLimit,
+			),
+		)
+		const sort = req.query.sort as string
+		const order =
+			(req.query.order as string)?.toUpperCase() === "DESC" ? "DESC" : "ASC"
 
 		// Check if pagination is requested
-		const usePagination = req.query.page || req.query.limit;
+		const usePagination = req.query.page || req.query.limit
 
 		if (usePagination) {
-			const result = await FatalityService.getAll({ page, limit, sort, order });
-			res.json({ success: true, ...result });
+			const result = await FatalityService.getAll({ page, limit, sort, order })
+			handleSuccess(res, result)
 		} else {
 			// Legacy behavior: return all data without pagination
-			const data = await FatalityService.getAll();
-			res.json({ success: true, data });
+			const data = await FatalityService.getAll()
+			handleSuccess(res, data)
 		}
 	} catch (error) {
-		console.error(error);
-		res.status(500).json({ success: false, message: "Database Error" });
+		handleServerError(res, error as Error)
 	}
-};
+}
 
 export const getFatalityById = async (
 	req: Request,
 	res: Response,
 ): Promise<void> => {
-	const { id } = req.params;
-	const numericId = Number(id);
+	const { id } = req.params
+	const numericId = Number(id)
 
 	if (Number.isNaN(numericId) || numericId < 1) {
-		res.status(400).json({ success: false, message: "Invalid id parameter" });
-		return;
+		handleClientError(res, 400, "Invalid id parameter")
+		return
 	}
 
 	try {
-		const fatality = await FatalityService.getById(numericId);
+		const fatality = await FatalityService.getById(numericId)
 
 		if (!fatality) {
-			res.status(404).json({ success: false, message: "Fatality not found" });
-			return;
+			handleClientError(res, 404, "Fatality not found")
+			return
 		}
 
-		res.json({ success: true, data: fatality });
+		handleSuccess(res, fatality)
 	} catch (error) {
-		console.error(error);
-		res.status(500).json({ success: false, message: "Database Error" });
+		handleServerError(res, error as Error)
 	}
-};
+}

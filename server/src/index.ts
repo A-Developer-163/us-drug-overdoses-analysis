@@ -2,9 +2,10 @@ import express from "express"
 import cors from "cors"
 import rateLimit from "express-rate-limit"
 import dataRouter from "./routes/api"
+import { config } from "./config"
 
 const app = express()
-const PORT = process.env.PORT || 3000
+const PORT = config.server.port
 
 // CORS with permissive defaults for portfolio project
 // Allows all origins in development, configurable for production
@@ -18,8 +19,8 @@ app.use(
 
 // Rate limiting with generous limits for portfolio project
 const limiter = rateLimit({
-	windowMs: 15 * 60 * 1000, // 15 minutes
-	max: 200, // limit each IP to 200 requests per windowMs
+	windowMs: config.rateLimit.windowMs,
+	max: config.rateLimit.max,
 	message: "Too many requests from this IP, please try again later.",
 	standardHeaders: true,
 	legacyHeaders: false,

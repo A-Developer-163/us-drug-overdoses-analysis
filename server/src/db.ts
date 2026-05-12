@@ -1,7 +1,9 @@
-import mysql from "mysql2/promise";
-import dotenv from "dotenv";
+import mysql from "mysql2/promise"
+import dotenv from "dotenv"
 
-dotenv.config();
+dotenv.config()
+
+import { config } from "./config"
 
 const pool = mysql.createPool({
 	host: process.env.DB_HOST,
@@ -10,8 +12,8 @@ const pool = mysql.createPool({
 	password: process.env.DB_PASSWORD,
 	database: process.env.DB_NAME,
 	waitForConnections: true,
-	connectionLimit: 10,
-	queueLimit: 0,
-});
+	connectionLimit: config.database.connectionLimit,
+	queueLimit: config.database.queueLimit,
+})
 
-export default pool;
+export default pool
