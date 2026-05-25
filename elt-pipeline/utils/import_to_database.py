@@ -49,6 +49,13 @@ logger = logging.getLogger(__name__)
 class DatabaseImporter:
     """Import cleaned drug deaths data into MySQL."""
 
+    # Constants
+    MAX_LOCATION_NAME_LENGTH = 120
+    MAX_DEMOGRAPHIC_NAME_LENGTH = 50
+    MAX_DESCRIPTION_LENGTH = 10000
+    MAX_CAUSE_OF_DEATH_LENGTH = 255
+    DEFAULT_SEX = 'Unknown'
+
     # CSV column name for substances (Y/N indicators)
     SUBSTANCE_COLUMNS = [
         'heroin', 'cocaine', 'fentanyl', 'fentanyl_analogue', 'oxycodone',
@@ -248,7 +255,7 @@ class DatabaseImporter:
     def normalize_sex(self, sex: str) -> str:
         """Normalize sex values to database ENUM."""
         if pd.isna(sex):
-            return 'Unknown'
+            return self.DEFAULT_SEX
 
         sex_map = {
             'M': 'Male',
@@ -259,7 +266,7 @@ class DatabaseImporter:
             'Other': 'Other'
         }
 
-        return sex_map.get(str(sex).strip(), 'Unknown')
+        return sex_map.get(str(sex).strip(), self.DEFAULT_SEX)
 
     def truncate_string(self, value: str, max_length: int) -> str:
         """Truncate string to max_length if needed."""
@@ -285,7 +292,7 @@ class DatabaseImporter:
 
         # Try city first
         if not pd.isna(city) and city:
-            city_name = self.truncate_string(str(city).strip().title(), 120)
+            city_name = self.truncate_string(str(city).strip().title(), self.MAX_LOCATION_NAME_LENGTH)
             city_key = f"{state_code}:{city_name}"
             if city_key not in self.lookups['cities']:
                 # Create new city
@@ -300,7 +307,7 @@ class DatabaseImporter:
 
         # Fall back to county
         if not pd.isna(county) and county:
-            county_name = self.truncate_string(str(county).strip().title(), 120)
+            county_name = self.truncate_string(str(county).strip().title(), self.MAX_LOCATION_NAME_LENGTH)
             county_key = f"{state_code}:{county_name}"
             if county_key not in self.lookups['counties']:
                 # Create new county
@@ -352,7 +359,7 @@ class DatabaseImporter:
             race = row.get('race', '')
             race_id = None
             if not pd.isna(race) and race:
-                race_name = self.truncate_string(str(race).strip(), 50)
+                race_name = self.truncate_string(str(race).strip(), self.MAX_DEMOGRAPHIC_NAME_LENGTH)
                 if race_name and race_name not in self.lookups['races']:
                     self.cursor.execute("INSERT INTO races (race_name) VALUES (%s)", (race_name,))
                     self.connection.commit()
@@ -363,7 +370,7 @@ class DatabaseImporter:
             ethnicity = row.get('ethnicity', '')
             ethnicity_id = None
             if not pd.isna(ethnicity) and ethnicity:
-                ethnicity_name = self.truncate_string(str(ethnicity).strip(), 50)
+                ethnicity_name = self.truncate_string(str(ethnicity).strip(), self.MAX_DEMOGRAPHIC_NAME_LENGTH)
                 if ethnicity_name and ethnicity_name not in self.lookups['ethnicities']:
                     self.cursor.execute("INSERT INTO ethnicities (ethnicity_name) VALUES (%s)", (ethnicity_name,))
                     self.connection.commit()
@@ -371,7 +378,7 @@ class DatabaseImporter:
                 ethnicity_id = self.lookups['ethnicities'].get(ethnicity_name)
 
             # Normalize sex
-            sex = self.normalize_sex(row.get('sex', 'Unknown'))
+            sex = self.normalize_sex(row.get('sex', self.DEFAULT_SEX))
 
             # Age
             age = row.get('age')
@@ -390,9 +397,9 @@ class DatabaseImporter:
                 sex,
                 incident_date,
                 date_type_id,
-                self.truncate_string(row.get('description_of_injury') if not pd.isna(row.get('description_of_injury')) else None, 10000),
-                self.truncate_string(row.get('other_significant_conditions') if not pd.isna(row.get('other_significant_conditions')) else None, 10000),
-                self.truncate_string(row.get('cause_of_death') if not pd.isna(row.get('cause_of_death')) else None, 255)
+                self.truncate_string(row.get('description_of_injury') if not pd.isna(row.get('description_of_injury')) else None, self.MAX_DESCRIPTION_LENGTH),
+                self.truncate_string(row.get('other_significant_conditions') if not pd.isna(row.get('other_significant_conditions')) else None, self.MAX_DESCRIPTION_LENGTH),
+                self.truncate_string(row.get('cause_of_death') if not pd.isna(row.get('cause_of_death')) else None, self.MAX_CAUSE_OF_DEATH_LENGTH)
             ))
 
         # Batch insert
@@ -446,8 +453,6 @@ class DatabaseImporter:
                 if str(value).strip().upper() == 'Y':
                     substance_name = self.SUBSTANCE_MAPPING.get(substance_col)
                     if substance_name:
-                        # Truncate substance name if needed
-                        substance_name = self.truncate_string(substance_name, 120)
                         # Create substance if it doesn't exist
                         if substance_name not in self.lookups['substances']:
                             self.cursor.execute("INSERT INTO substances (substance_name) VALUES (%s)", (substance_name,))
@@ -510,21 +515,21 @@ class DatabaseImporter:
             residence_county = None
             if not pd.isna(row.get('residence_county')) and not pd.isna(row.get('residence_state')):
                 state_code = str(row.get('residence_state')).strip().upper()[:2]
-                county_name = self.truncate_string(str(row.get('residence_county')).strip().title(), 120)
+                county_name = self.truncate_string(str(row.get('residence_county')).strip().title(), self.MAX_LOCATION_NAME_LENGTH)
                 county_key = f"{state_code}:{county_name}"
                 residence_county = self.lookups['counties'].get(county_key)
 
             injury_county = None
             if not pd.isna(row.get('injury_county')) and not pd.isna(row.get('injury_state')):
                 state_code = str(row.get('injury_state')).strip().upper()[:2]
-                county_name = self.truncate_string(str(row.get('injury_county')).strip().title(), 120)
+                county_name = self.truncate_string(str(row.get('injury_county')).strip().title(), self.MAX_LOCATION_NAME_LENGTH)
                 county_key = f"{state_code}:{county_name}"
                 injury_county = self.lookups['counties'].get(county_key)
 
             death_county = None
             if not pd.isna(row.get('death_county')) and not pd.isna(row.get('death_state')):
                 state_code = str(row.get('death_state')).strip().upper()[:2]
-                county_name = self.truncate_string(str(row.get('death_county')).strip().title(), 120)
+                county_name = self.truncate_string(str(row.get('death_county')).strip().title(), self.MAX_LOCATION_NAME_LENGTH)
                 county_key = f"{state_code}:{county_name}"
                 death_county = self.lookups['counties'].get(county_key)
 
