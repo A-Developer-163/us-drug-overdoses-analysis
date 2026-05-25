@@ -148,7 +148,7 @@ function extractMessage(payload: unknown): string | undefined {
  * 11️⃣  Small, reusable object‑guard (used by the helpers above)
  * ---------------------------------------------------------------------- */
 function isObject(v: unknown): v is Record<string, unknown> {
-	return typeof v === 'object' && v != null;
+	return typeof v === 'object' && v !== null;
 }
 
 /* ----------------------------------------------------------------------
