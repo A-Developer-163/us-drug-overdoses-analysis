@@ -40,6 +40,7 @@ from utils.mapping_values.clean_location_mapping import (
     LOCATION_MAP,
     STATE_MAP,
 )
+from utils.mapping_values.clean_drugs_mapping import DRUGS_MAP, NAMED_DRUGS_MAP
 from utils.mapping_values.clean_other_sig_conditions import (
     OTHER_CONDITIONS_MAP,
 )
@@ -138,6 +139,46 @@ def get_state_from_geo_location(location_str: Any) -> Any:
 
     state = state_part.split()[0]
     return state if state else np.nan
+
+
+def apply_mapping_transform(
+    df: pd.DataFrame,
+    columns: list,
+    mappings: list,
+    case: str = "title",
+    fill_value: str = ""
+) -> pd.DataFrame:
+    """Apply mapping transformation to columns.
+
+    Generic function that applies the same transformation pattern:
+    1. Fill NaN with fill_value
+    2. Convert to string
+    3. Strip whitespace
+    4. Apply mapping
+    5. Apply case transformation
+
+    Args:
+        df: Input DataFrame
+        columns: List of column names to transform
+        mappings: List of mapping dictionaries (one per column)
+        case: "title" for Title Case, "upper" for UPPERCASE
+        fill_value: Value to use for filling NaN
+
+    Returns:
+        DataFrame with transformed columns
+    """
+    for col, mapping in zip(columns, mappings):
+        if col not in df.columns:
+            continue
+
+        df[col] = df[col].fillna(fill_value).astype(str).str.strip().replace(mapping)
+
+        if case == "title":
+            df[col] = df[col].str.title()
+        elif case == "upper":
+            df[col] = df[col].str.upper()
+
+    return df
 
 
 def load_dataset(path: str) -> pd.DataFrame:
@@ -252,15 +293,12 @@ def enrich_ethnicity_from_race(df: pd.DataFrame) -> pd.DataFrame:
     """
     logger.info("Enriching ethnicity from race column")
 
-    # Ensure columns exist
     if "race" not in df.columns or "ethnicity" not in df.columns:
         return df
 
-    # Fill NaN with empty string for comparison
     df["race"] = df["race"].fillna("")
     df["ethnicity"] = df["ethnicity"].fillna("")
 
-    # Add ethnicity values from race
     ethnicity_mappings = {
         "Haitian": "Haitian",
         "Chinese": "Chinese",
@@ -272,7 +310,6 @@ def enrich_ethnicity_from_race(df: pd.DataFrame) -> pd.DataFrame:
         mask = df["race"] == race_val
         df.loc[mask, "ethnicity"] = ethnicity_val
 
-    # Standardize null values
     df.loc[df["ethnicity"] == "nan", "ethnicity"] = None
     df.loc[df["ethnicity"] == "n", "ethnicity"] = None
     df.loc[df["ethnicity"] == "", "ethnicity"] = None
@@ -291,21 +328,12 @@ def clean_people_columns(df: pd.DataFrame) -> pd.DataFrame:
     """
     logger.info("Cleaning people columns (sex, race, ethnicity)")
 
-    people_cols = ["race", "ethnicity", "sex"]
-    people_clean_maps = [RACE_MAP, ETHNICITY_MAP, SEX_MAP]
-
-    for col, clean_map in zip(people_cols, people_clean_maps):
-        if col in df.columns:
-            df[col] = (
-                df[col]
-                .fillna("")
-                .astype(str)
-                .str.strip()
-                .replace(clean_map)
-                .str.title()
-            )
-
-    return df
+    return apply_mapping_transform(
+        df,
+        columns=["race", "ethnicity", "sex"],
+        mappings=[RACE_MAP, ETHNICITY_MAP, SEX_MAP],
+        case="title"
+    )
 
 
 def clean_location_column(df: pd.DataFrame) -> pd.DataFrame:
@@ -343,19 +371,15 @@ def fill_missing_location_data(df: pd.DataFrame) -> pd.DataFrame:
     """
     logger.info("Filling missing location data from geo columns")
 
-    # Fix empty state values
     if "residence_state" in df.columns:
         df["residence_state"] = df["residence_state"].replace("", "CT")
 
-    # Process geo location columns
     city_col_list = ["residence_city", "injury_city", "death_city"]
     state_col_list = ["residence_state", "injury_state", "death_state"]
     source_col_list = ["residencecitygeo", "injurycitygeo", "deathcitygeo"]
 
-    # Remove geo location data formatting
     for col in source_col_list:
         if col in df.columns:
-            # First fill NaN, then convert to string, then split
             df[col] = (
                 df[col]
                 .fillna("")
@@ -365,30 +389,24 @@ def fill_missing_location_data(df: pd.DataFrame) -> pd.DataFrame:
                 .str.strip()
             )
 
-    # Fill missing cities
     for idx, col in enumerate(city_col_list):
         if col not in df.columns or source_col_list[idx] not in df.columns:
             continue
         mask = df[col].isna() | df[col].eq("")
-        # Extract values, apply function, then assign back
         extracted_values = df.loc[mask, source_col_list[idx]].apply(
             get_city_from_geo_location
         )
-        # Use a temporary approach to avoid dtype issues
         for i, (idx_val, val) in enumerate(extracted_values.items()):
             if pd.notna(val):
                 df.at[idx_val, col] = val
 
-    # Fill missing states
     for idx, col in enumerate(state_col_list):
         if col not in df.columns or source_col_list[idx] not in df.columns:
             continue
         mask = df[col].isna() | df[col].eq("")
-        # Extract values, apply function, then assign back
         extracted_values = df.loc[mask, source_col_list[idx]].apply(
             get_state_from_geo_location
         )
-        # Use a temporary approach to avoid dtype issues
         for i, (idx_val, val) in enumerate(extracted_values.items()):
             if pd.notna(val):
                 df.at[idx_val, col] = val
@@ -407,40 +425,29 @@ def clean_location_columns(df: pd.DataFrame) -> pd.DataFrame:
     """
     logger.info("Cleaning location columns")
 
-    location_cols = [
-        "residence_city",
-        "residence_county",
-        "residence_state",
-        "injury_city",
-        "injury_county",
-        "injury_state",
-        "death_city",
-        "death_county",
-        "death_state",
-    ]
+    city_cols = ["residence_city", "injury_city", "death_city"]
+    df = apply_mapping_transform(
+        df,
+        columns=city_cols,
+        mappings=[CITY_MAP] * len(city_cols),
+        case="upper"
+    )
 
-    location_clean_maps = [CITY_MAP, COUNTY_MAP, STATE_MAP]
+    county_cols = ["residence_county", "injury_county", "death_county"]
+    df = apply_mapping_transform(
+        df,
+        columns=county_cols,
+        mappings=[COUNTY_MAP] * len(county_cols),
+        case="upper"
+    )
 
-    for idx, col in enumerate(location_cols):
-        if col not in df.columns:
-            continue
-        map_idx = idx % 3
-
-        # Handle NaN values before string operations
-        # Step 1: Fill NaN with empty string
-        df[col] = df[col].fillna("")
-
-        # Step 2: Convert to string (handles any non-string values)
-        df[col] = df[col].astype(str)
-
-        # Step 3: Apply mapping replacement
-        df[col] = df[col].replace(location_clean_maps[map_idx])
-
-        # Step 4: Apply string transformations
-        df[col] = df[col].str.upper().str.strip()
-
-        # Step 5: Convert empty strings back to NaN for consistency
-        df[col] = df[col].replace("", np.nan)
+    state_cols = ["residence_state", "injury_state", "death_state"]
+    df = apply_mapping_transform(
+        df,
+        columns=state_cols,
+        mappings=[STATE_MAP] * len(state_cols),
+        case="upper"
+    )
 
     return df
 
@@ -527,48 +534,16 @@ def clean_death_columns(df: pd.DataFrame) -> pd.DataFrame:
             .str.strip()
             .str.title()
         )
+
     if "other_significant_conditions" in df.columns:
-        df["other_significant_conditions"] = (
-            df["other_significant_conditions"]
-            .fillna("")
-            .astype(str)
-            .replace(OTHER_CONDITIONS_MAP)
-            .str.title()
-            .str.strip()
+        df = apply_mapping_transform(
+            df,
+            columns=["other_significant_conditions"],
+            mappings=[OTHER_CONDITIONS_MAP],
+            case="title"
         )
 
     return df
-
-
-def get_drugs_map() -> dict:
-    """Get the drug standardization mapping.
-
-    Returns:
-        Dictionary mapping various drug indicators to 'Y' or 'N'
-    """
-    return {
-        # Y variants
-        "Y": "Y",
-        "y": "Y",
-        "yes": "Y",
-        "YES": "Y",
-        "Yes": "Y",
-        "1": "Y",
-        "True": "Y",
-        "true": "Y",
-        "TRUE": "Y",
-        "staphylococcus aureus": "Y",
-        # N variants
-        "N": "N",
-        "n": "N",
-        "no": "N",
-        "NO": "N",
-        "No": "N",
-        "0": "N",
-        "False": "N",
-        "false": "N",
-        "FALSE": "N",
-    }
 
 
 def clean_drug_columns(df: pd.DataFrame) -> pd.DataFrame:
@@ -605,8 +580,6 @@ def clean_drug_columns(df: pd.DataFrame) -> pd.DataFrame:
         "heroin/morph/codeine",
     ]
 
-    DRUGS_MAP = get_drugs_map()
-
     for col in drug_cols:
         if col in df.columns:
             df[col] = df[col].replace([np.nan, "nan", ""], "N").replace(DRUGS_MAP)
@@ -625,19 +598,9 @@ def extract_named_drugs(df: pd.DataFrame) -> pd.DataFrame:
     """
     logger.info("Extracting named drugs")
 
-    NAMED_DRUGS_MAP = {
-        # Y variants
-        "Y": "Y",
-        "y": "Y",
-        "yes": "Y",
-        "YES": "Y",
-        "Yes": "Y",
-        # N variants
-        "N": "N",
-        "n": "N",
-        "no": "N",
-        "NO": "N",
-        "No": "N",
+    y_n_map = {
+        "Y": "Y", "y": "Y", "yes": "Y", "YES": "Y", "Yes": "Y",
+        "N": "N", "n": "N", "no": "N", "NO": "N", "No": "N",
     }
 
     named_drug_cols = [col for col in ["any_opioid", "other"] if col in df.columns]
@@ -646,13 +609,11 @@ def extract_named_drugs(df: pd.DataFrame) -> pd.DataFrame:
         logger.info("No named drug columns found, skipping extraction")
         return df
 
-    # Standardize the values
     for col in named_drug_cols:
         df[col] = (
-            df[col].fillna("").astype(str).str.strip().replace(NAMED_DRUGS_MAP).str.lower()
+            df[col].fillna("").astype(str).str.strip().replace(y_n_map).str.lower()
         )
 
-    # Extract unique drugs
     unique_drugs = (
         df[named_drug_cols]
         .stack()
@@ -666,15 +627,19 @@ def extract_named_drugs(df: pd.DataFrame) -> pd.DataFrame:
         .tolist()
     )
 
-    # Filter out Y/N values
-    unique_drugs = [d for d in unique_drugs if d.lower() not in ["y", "n"]]
+    unique_drugs = [
+        NAMED_DRUGS_MAP.get(d, d)
+        for d in unique_drugs
+        if d.lower() not in ["y", "n"]
+    ]
+
+    unique_drugs = list(set(unique_drugs))
 
     logger.info(f"Found {len(unique_drugs)} unique named drugs")
 
     if not unique_drugs:
         return df
 
-    # Create new columns for each drug
     combined_text = df[named_drug_cols].fillna("").apply(lambda x: " ".join(x), axis=1)
     new_drug_data = {}
 
@@ -683,7 +648,7 @@ def extract_named_drugs(df: pd.DataFrame) -> pd.DataFrame:
         mask = combined_text.str.contains(pattern, na=False, regex=True)
         new_drug_data[drug] = np.where(mask, "Y", "N")
 
-    # Add new columns to DataFrame
+    df_new_cols = pd.DataFrame(new_drug_data, index=df.index)
     df_new_cols = pd.DataFrame(new_drug_data, index=df.index)
     df = pd.concat([df, df_new_cols], axis=1)
 
@@ -732,14 +697,11 @@ def finalize_null_values(df: pd.DataFrame) -> pd.DataFrame:
     """
     logger.info("Standardizing null values")
 
-    # Convert age to numeric
     df["age"] = pd.to_numeric(df["age"], errors="coerce")
 
-    # Standardize null-like patterns
     pat = re.compile(r"^\s*$|^nan$|^null$", flags=re.IGNORECASE)
     df = df.replace(pat, None, regex=True)
 
-    # Replace "Unknown" with None
     df = df.replace("Unknown", None)
 
     return df
@@ -776,17 +738,13 @@ def main() -> int:
     if args.verbose:
         logger.setLevel(logging.DEBUG)
 
-    # Load environment variables
     load_dotenv()
 
-    # Get paths from args or environment
     input_path = args.input or os.environ.get("PATH_TO_DATASET")
     output_path = args.output or os.environ.get("CSV_LOCATION_EXPORT_PATH", "data/output")
     validation_path = args.validation_data or os.environ.get(
         "PATH_TO_US_LOCATION_VALIDATION_DATASET"
     )
-
-    # Validate required paths
     if not input_path:
         logger.error("Input path not specified. Use --input or set PATH_TO_DATASET env var")
         return 1
@@ -803,36 +761,28 @@ def main() -> int:
         args.skip_validation = True
 
     try:
-        # Load and process data
         df = load_dataset(input_path)
         df = normalize_column_names(df)
         df = convert_column_types(df)
 
-        # Clean people data
         df = enrich_ethnicity_from_race(df)
         df = clean_people_columns(df)
 
-        # Clean location data
         df = clean_location_column(df)
         df = fill_missing_location_data(df)
         df = clean_location_columns(df)
 
-        # Validate locations
         if not args.skip_validation:
             df = validate_location_data(df, validation_path, skip=False)
 
-        # Clean death data
         df = clean_death_columns(df)
 
-        # Clean drug data
         df = clean_drug_columns(df)
         df = extract_named_drugs(df)
 
-        # Final cleanup
         df = drop_unnecessary_columns(df)
         df = finalize_null_values(df)
 
-        # Export
         output_file = export_cleaned_data(df, output_path)
 
         logger.info(f"Successfully processed {len(df)} rows")
