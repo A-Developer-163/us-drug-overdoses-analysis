@@ -40,7 +40,7 @@ from utils.mapping_values.clean_location_mapping import (
     LOCATION_MAP,
     STATE_MAP,
 )
-from utils.mapping_values.clean_drugs_mapping import DRUGS_MAP, NAMED_DRUGS_MAP
+from utils.mapping_values.clean_drugs_mapping import DRUGS_MAP, NAMED_SUBSTANCES_MAP
 from utils.mapping_values.clean_other_sig_conditions import (
     OTHER_CONDITIONS_MAP,
 )
@@ -48,6 +48,31 @@ from utils.mapping_values.clean_people_data_mapping import (
     ETHNICITY_MAP,
     RACE_MAP,
     SEX_MAP,
+)
+from utils.mapping_values.columns import (
+    AGE_COLUMN,
+    ALL_STRING_COLUMNS,
+    ALL_LOCATION_COLUMNS,
+    CAUSE_OF_DEATH_COLUMN,
+    CITY_COLUMNS,
+    COUNTY_COLUMNS,
+    COLUMNS_TO_DROP,
+    DATE_COLUMN,
+    DEATH_INFO_COLUMNS,
+    DEMOGRAPHIC_COLUMNS,
+    DESCRIPTION_OF_INJURY_COLUMN,
+    DRUG_EXTRA_COLUMNS,
+    ETHNICITY_COLUMN,
+    GEO_COLUMNS,
+    INJURY_STATE_COLUMN,
+    LOCATION_COLUMN,
+    LOCATION_IF_OTHER_COLUMN,
+    OTHER_SIGNIFICANT_CONDITIONS_COLUMN,
+    RACE_COLUMN,
+    RESIDENCE_STATE_COLUMN,
+    SEX_COLUMN,
+    STATE_COLUMNS,
+    SUBSTANCE_COLUMNS,
 )
 from utils.state_county_city_validator import StateCountyCityValidator
 
@@ -221,63 +246,13 @@ def convert_column_types(df: pd.DataFrame) -> pd.DataFrame:
     """
     logger.info("Converting column types")
 
-    # String columns
-    str_cols = [
-        "sex",
-        "race",
-        "ethnicity",
-        "residence_city",
-        "residence_county",
-        "residence_state",
-        "injury_city",
-        "injury_county",
-        "injury_state",
-        "injury_place",
-        "description_of_injury",
-        "death_city",
-        "death_county",
-        "death_state",
-        "location",
-        "location_if_other",
-        "cause_of_death",
-        "manner_of_death",
-        "other_significant_conditions",
-        "heroin",
-        "heroin_death_certificate_(dc)",
-        "cocaine",
-        "fentanyl",
-        "fentanyl_analogue",
-        "oxycodone",
-        "oxymorphone",
-        "ethanol",
-        "hydrocodone",
-        "benzodiazepine",
-        "methadone",
-        "meth/amphetamine",
-        "amphet",
-        "tramad",
-        "hydromorphone",
-        "morphine_(not_heroin)",
-        "xylazine",
-        "gabapentin",
-        "opiate_nos",
-        "heroin/morph/codeine",
-        "other_opioid",
-        "any_opioid",
-        "other",
-        "residencecitygeo",
-        "injurycitygeo",
-        "deathcitygeo",
-    ]
-
-    for col in str_cols:
+    for col in ALL_STRING_COLUMNS:
         if col in df.columns:
             df[col] = df[col].fillna("").astype(str)
 
-    # Date column
-    if "date" in df.columns:
+    if DATE_COLUMN in df.columns:
         logger.info("Converting date column to datetime")
-        df["date"] = pd.to_datetime(df["date"], format="%m/%d/%Y", errors="coerce")
+        df[DATE_COLUMN] = pd.to_datetime(df[DATE_COLUMN], format="%m/%d/%Y", errors="coerce")
 
     return df
 
@@ -293,11 +268,11 @@ def enrich_ethnicity_from_race(df: pd.DataFrame) -> pd.DataFrame:
     """
     logger.info("Enriching ethnicity from race column")
 
-    if "race" not in df.columns or "ethnicity" not in df.columns:
+    if RACE_COLUMN not in df.columns or ETHNICITY_COLUMN not in df.columns:
         return df
 
-    df["race"] = df["race"].fillna("")
-    df["ethnicity"] = df["ethnicity"].fillna("")
+    df[RACE_COLUMN] = df[RACE_COLUMN].fillna("")
+    df[ETHNICITY_COLUMN] = df[ETHNICITY_COLUMN].fillna("")
 
     ethnicity_mappings = {
         "Haitian": "Haitian",
@@ -307,12 +282,12 @@ def enrich_ethnicity_from_race(df: pd.DataFrame) -> pd.DataFrame:
     }
 
     for race_val, ethnicity_val in ethnicity_mappings.items():
-        mask = df["race"] == race_val
-        df.loc[mask, "ethnicity"] = ethnicity_val
+        mask = df[RACE_COLUMN] == race_val
+        df.loc[mask, ETHNICITY_COLUMN] = ethnicity_val
 
-    df.loc[df["ethnicity"] == "nan", "ethnicity"] = None
-    df.loc[df["ethnicity"] == "n", "ethnicity"] = None
-    df.loc[df["ethnicity"] == "", "ethnicity"] = None
+    df.loc[df[ETHNICITY_COLUMN] == "nan", ETHNICITY_COLUMN] = None
+    df.loc[df[ETHNICITY_COLUMN] == "n", ETHNICITY_COLUMN] = None
+    df.loc[df[ETHNICITY_COLUMN] == "", ETHNICITY_COLUMN] = None
 
     return df
 
@@ -330,7 +305,7 @@ def clean_people_columns(df: pd.DataFrame) -> pd.DataFrame:
 
     return apply_mapping_transform(
         df,
-        columns=["race", "ethnicity", "sex"],
+        columns=[RACE_COLUMN, ETHNICITY_COLUMN, SEX_COLUMN],
         mappings=[RACE_MAP, ETHNICITY_MAP, SEX_MAP],
         case="title"
     )
@@ -347,9 +322,9 @@ def clean_location_column(df: pd.DataFrame) -> pd.DataFrame:
     """
     logger.info("Cleaning location column")
 
-    if "location" in df.columns:
-        df["location"] = (
-            df["location"]
+    if LOCATION_COLUMN in df.columns:
+        df[LOCATION_COLUMN] = (
+            df[LOCATION_COLUMN]
             .fillna("")
             .astype(str)
             .replace(LOCATION_MAP)
@@ -371,14 +346,10 @@ def fill_missing_location_data(df: pd.DataFrame) -> pd.DataFrame:
     """
     logger.info("Filling missing location data from geo columns")
 
-    if "residence_state" in df.columns:
-        df["residence_state"] = df["residence_state"].replace("", "CT")
+    if RESIDENCE_STATE_COLUMN in df.columns:
+        df[RESIDENCE_STATE_COLUMN] = df[RESIDENCE_STATE_COLUMN].replace("", "CT")
 
-    city_col_list = ["residence_city", "injury_city", "death_city"]
-    state_col_list = ["residence_state", "injury_state", "death_state"]
-    source_col_list = ["residencecitygeo", "injurycitygeo", "deathcitygeo"]
-
-    for col in source_col_list:
+    for col in GEO_COLUMNS:
         if col in df.columns:
             df[col] = (
                 df[col]
@@ -389,22 +360,24 @@ def fill_missing_location_data(df: pd.DataFrame) -> pd.DataFrame:
                 .str.strip()
             )
 
-    for idx, col in enumerate(city_col_list):
-        if col not in df.columns or source_col_list[idx] not in df.columns:
+    for idx, col in enumerate(CITY_COLUMNS):
+        geo_col = GEO_COLUMNS[idx]
+        if col not in df.columns or geo_col not in df.columns:
             continue
         mask = df[col].isna() | df[col].eq("")
-        extracted_values = df.loc[mask, source_col_list[idx]].apply(
+        extracted_values = df.loc[mask, geo_col].apply(
             get_city_from_geo_location
         )
         for i, (idx_val, val) in enumerate(extracted_values.items()):
             if pd.notna(val):
                 df.at[idx_val, col] = val
 
-    for idx, col in enumerate(state_col_list):
-        if col not in df.columns or source_col_list[idx] not in df.columns:
+    for idx, col in enumerate(STATE_COLUMNS):
+        geo_col = GEO_COLUMNS[idx]
+        if col not in df.columns or geo_col not in df.columns:
             continue
         mask = df[col].isna() | df[col].eq("")
-        extracted_values = df.loc[mask, source_col_list[idx]].apply(
+        extracted_values = df.loc[mask, geo_col].apply(
             get_state_from_geo_location
         )
         for i, (idx_val, val) in enumerate(extracted_values.items()):
@@ -425,27 +398,24 @@ def clean_location_columns(df: pd.DataFrame) -> pd.DataFrame:
     """
     logger.info("Cleaning location columns")
 
-    city_cols = ["residence_city", "injury_city", "death_city"]
     df = apply_mapping_transform(
         df,
-        columns=city_cols,
-        mappings=[CITY_MAP] * len(city_cols),
+        columns=CITY_COLUMNS,
+        mappings=[CITY_MAP] * len(CITY_COLUMNS),
         case="upper"
     )
 
-    county_cols = ["residence_county", "injury_county", "death_county"]
     df = apply_mapping_transform(
         df,
-        columns=county_cols,
-        mappings=[COUNTY_MAP] * len(county_cols),
+        columns=COUNTY_COLUMNS,
+        mappings=[COUNTY_MAP] * len(COUNTY_COLUMNS),
         case="upper"
     )
 
-    state_cols = ["residence_state", "injury_state", "death_state"]
     df = apply_mapping_transform(
         df,
-        columns=state_cols,
-        mappings=[STATE_MAP] * len(state_cols),
+        columns=STATE_COLUMNS,
+        mappings=[STATE_MAP] * len(STATE_COLUMNS),
         case="upper"
     )
 
@@ -526,19 +496,19 @@ def clean_death_columns(df: pd.DataFrame) -> pd.DataFrame:
     """
     logger.info("Cleaning death columns")
 
-    if "cause_of_death" in df.columns:
-        df["cause_of_death"] = (
-            df["cause_of_death"]
+    if CAUSE_OF_DEATH_COLUMN in df.columns:
+        df[CAUSE_OF_DEATH_COLUMN] = (
+            df[CAUSE_OF_DEATH_COLUMN]
             .fillna("")
             .astype(str)
             .str.strip()
             .str.title()
         )
 
-    if "other_significant_conditions" in df.columns:
+    if OTHER_SIGNIFICANT_CONDITIONS_COLUMN in df.columns:
         df = apply_mapping_transform(
             df,
-            columns=["other_significant_conditions"],
+            columns=[OTHER_SIGNIFICANT_CONDITIONS_COLUMN],
             mappings=[OTHER_CONDITIONS_MAP],
             case="title"
         )
@@ -557,30 +527,11 @@ def clean_drug_columns(df: pd.DataFrame) -> pd.DataFrame:
     """
     logger.info("Cleaning drug columns")
 
-    drug_cols = [
-        "heroin",
-        "heroin_death_certificate_(dc)",
-        "cocaine",
-        "fentanyl",
-        "fentanyl_analogue",
-        "oxycodone",
-        "oxymorphone",
-        "ethanol",
-        "hydrocodone",
-        "benzodiazepine",
-        "methadone",
-        "meth/amphetamine",
-        "amphet",
-        "tramad",
-        "hydromorphone",
-        "morphine_(not_heroin)",
-        "xylazine",
-        "gabapentin",
-        "opiate_nos",
-        "heroin/morph/codeine",
-    ]
+    for col in SUBSTANCE_COLUMNS:
+        if col in df.columns:
+            df[col] = df[col].replace([np.nan, "nan", ""], "N").replace(DRUGS_MAP)
 
-    for col in drug_cols:
+    for col in DRUG_EXTRA_COLUMNS:
         if col in df.columns:
             df[col] = df[col].replace([np.nan, "nan", ""], "N").replace(DRUGS_MAP)
 
@@ -603,7 +554,8 @@ def extract_named_drugs(df: pd.DataFrame) -> pd.DataFrame:
         "N": "N", "n": "N", "no": "N", "NO": "N", "No": "N",
     }
 
-    named_drug_cols = [col for col in ["any_opioid", "other"] if col in df.columns]
+    named_drug_source_cols = ['any_opioid', 'other']
+    named_drug_cols = [col for col in named_drug_source_cols if col in df.columns]
 
     if not named_drug_cols:
         logger.info("No named drug columns found, skipping extraction")
@@ -628,7 +580,7 @@ def extract_named_drugs(df: pd.DataFrame) -> pd.DataFrame:
     )
 
     unique_drugs = [
-        NAMED_DRUGS_MAP.get(d, d)
+        NAMED_SUBSTANCES_MAP.get(d, d)
         for d in unique_drugs
         if d.lower() not in ["y", "n"]
     ]
@@ -649,7 +601,6 @@ def extract_named_drugs(df: pd.DataFrame) -> pd.DataFrame:
         new_drug_data[drug] = np.where(mask, "Y", "N")
 
     df_new_cols = pd.DataFrame(new_drug_data, index=df.index)
-    df_new_cols = pd.DataFrame(new_drug_data, index=df.index)
     df = pd.concat([df, df_new_cols], axis=1)
 
     return df
@@ -666,19 +617,7 @@ def drop_unnecessary_columns(df: pd.DataFrame) -> pd.DataFrame:
     """
     logger.info("Dropping unnecessary columns")
 
-    cols_to_drop = [
-        "manner_of_death",
-        "location",
-        "location_if_other",
-        "any_opioid",
-        "other_opioid",
-        "residencecitygeo",
-        "injurycitygeo",
-        "deathcitygeo",
-        "other",
-    ]
-
-    existing_cols_to_drop = [col for col in cols_to_drop if col in df.columns]
+    existing_cols_to_drop = [col for col in COLUMNS_TO_DROP if col in df.columns]
     df = df.drop(existing_cols_to_drop, axis=1)
 
     logger.info(f"Dropped {len(existing_cols_to_drop)} columns")
@@ -697,7 +636,7 @@ def finalize_null_values(df: pd.DataFrame) -> pd.DataFrame:
     """
     logger.info("Standardizing null values")
 
-    df["age"] = pd.to_numeric(df["age"], errors="coerce")
+    df[AGE_COLUMN] = pd.to_numeric(df[AGE_COLUMN], errors="coerce")
 
     pat = re.compile(r"^\s*$|^nan$|^null$", flags=re.IGNORECASE)
     df = df.replace(pat, None, regex=True)

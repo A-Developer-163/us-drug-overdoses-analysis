@@ -11,7 +11,7 @@ DRUGS_MAP = {
 
 }
 
-NAMED_DRUGS_MAP = {
+NAMED_SUBSTANCES_MAP = {
     "2-A": "2-A",
     "4-ANPP": "4-ANPP",
     "4-anpp": "4-ANPP",

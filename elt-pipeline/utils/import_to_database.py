@@ -33,6 +33,22 @@ from rich.console import Console
 from rich.logging import RichHandler
 from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskID
 
+from utils.mapping_values.columns import (
+    AGE_COLUMN,
+    CAUSE_OF_DEATH_COLUMN,
+    CITY_COLUMNS,
+    COUNTY_COLUMNS,
+    DATE_COLUMN,
+    DESCRIPTION_OF_INJURY_COLUMN,
+    ETHNICITY_COLUMN,
+    OTHER_SIGNIFICANT_CONDITIONS_COLUMN,
+    RACE_COLUMN,
+    SEX_COLUMN,
+    STATE_COLUMNS,
+    SUBSTANCE_COLUMNS,
+)
+from utils.mapping_values.clean_drugs_mapping import NAMED_SUBSTANCES_MAP
+
 # Load environment variables
 load_dotenv()
 
@@ -49,52 +65,15 @@ logger = logging.getLogger(__name__)
 class DatabaseImporter:
     """Import cleaned drug deaths data into MySQL."""
 
-    # Constants
     MAX_LOCATION_NAME_LENGTH = 120
     MAX_DEMOGRAPHIC_NAME_LENGTH = 50
     MAX_DESCRIPTION_LENGTH = 10000
     MAX_CAUSE_OF_DEATH_LENGTH = 255
     DEFAULT_SEX = 'Unknown'
 
-    # CSV column name for substances (Y/N indicators)
-    SUBSTANCE_COLUMNS = [
-        'heroin', 'cocaine', 'fentanyl', 'fentanyl_analogue', 'oxycodone',
-        'oxymorphone', 'ethanol', 'hydrocodone', 'benzodiazepine', 'methadone',
-        'meth/amphetamine', 'amphet', 'tramad', 'hydromorphone',
-        'morphine_(not_heroin)', 'xylazine', 'gabapentin', 'opiate_nos',
-        'heroin/morph/codeine', 'bupren', 'codeine', 'mdma', 'buprenorphine',
-        'pcp', 'ketamine', 'mitragynine', 'others'
-    ]
-
-    # Normalize substance names to database values
     SUBSTANCE_MAPPING = {
-        'heroin': 'Heroin',
-        'cocaine': 'Cocaine',
-        'fentanyl': 'Fentanyl',
-        'fentanyl_analogue': 'Fentanyl Analogue',
-        'oxycodone': 'Oxycodone',
-        'oxymorphone': 'Oxymorphone',
-        'ethanol': 'Ethanol',
-        'hydrocodone': 'Hydrocodone',
-        'benzodiazepine': 'Benzodiazepine',
-        'methadone': 'Methadone',
-        'meth/amphetamine': 'Methamphetamine/Amphetamine',
-        'amphet': 'Amphetamine',
-        'tramad': 'Tramadol',
-        'hydromorphone': 'Hydromorphone',
-        'morphine_(not_heroin)': 'Morphine (not heroin)',
-        'xylazine': 'Xylazine',
-        'gabapentin': 'Gabapentin',
-        'opiate_nos': 'Opiate NOS',
-        'heroin/morph/codeine': 'Heroin/Morphine/Codeine',
-        'bupren': 'Buprenorphine',
-        'codeine': 'Codeine',
-        'mdma': 'MDMA',
-        'buprenorphine': 'Buprenorphine',
-        'pcp': 'PCP',
-        'ketamine': 'Ketamine',
-        'mitragynine': 'Mitragynine',
-        'others': 'Other'
+        col: NAMED_SUBSTANCES_MAP.get(col, col.title())
+        for col in SUBSTANCE_COLUMNS
     }
 
     def __init__(self):
@@ -350,13 +329,13 @@ class DatabaseImporter:
 
         for _, row in df.iterrows():
             # Parse date
-            incident_date = self.parse_date(row.get('date'))
+            incident_date = self.parse_date(row.get(DATE_COLUMN))
             if not incident_date:
                 skipped += 1
                 continue
 
             # Get race ID (create if missing)
-            race = row.get('race', '')
+            race = row.get(RACE_COLUMN, '')
             race_id = None
             if not pd.isna(race) and race:
                 race_name = self.truncate_string(str(race).strip(), self.MAX_DEMOGRAPHIC_NAME_LENGTH)
@@ -367,7 +346,7 @@ class DatabaseImporter:
                 race_id = self.lookups['races'].get(race_name)
 
             # Get ethnicity ID (create if missing)
-            ethnicity = row.get('ethnicity', '')
+            ethnicity = row.get(ETHNICITY_COLUMN, '')
             ethnicity_id = None
             if not pd.isna(ethnicity) and ethnicity:
                 ethnicity_name = self.truncate_string(str(ethnicity).strip(), self.MAX_DEMOGRAPHIC_NAME_LENGTH)
@@ -378,10 +357,10 @@ class DatabaseImporter:
                 ethnicity_id = self.lookups['ethnicities'].get(ethnicity_name)
 
             # Normalize sex
-            sex = self.normalize_sex(row.get('sex', self.DEFAULT_SEX))
+            sex = self.normalize_sex(row.get(SEX_COLUMN, self.DEFAULT_SEX))
 
             # Age
-            age = row.get('age')
+            age = row.get(AGE_COLUMN)
             if pd.isna(age):
                 age = None
             else:
@@ -397,9 +376,9 @@ class DatabaseImporter:
                 sex,
                 incident_date,
                 date_type_id,
-                self.truncate_string(row.get('description_of_injury') if not pd.isna(row.get('description_of_injury')) else None, self.MAX_DESCRIPTION_LENGTH),
-                self.truncate_string(row.get('other_significant_conditions') if not pd.isna(row.get('other_significant_conditions')) else None, self.MAX_DESCRIPTION_LENGTH),
-                self.truncate_string(row.get('cause_of_death') if not pd.isna(row.get('cause_of_death')) else None, self.MAX_CAUSE_OF_DEATH_LENGTH)
+                self.truncate_string(row.get(DESCRIPTION_OF_INJURY_COLUMN) if not pd.isna(row.get(DESCRIPTION_OF_INJURY_COLUMN)) else None, self.MAX_DESCRIPTION_LENGTH),
+                self.truncate_string(row.get(OTHER_SIGNIFICANT_CONDITIONS_COLUMN) if not pd.isna(row.get(OTHER_SIGNIFICANT_CONDITIONS_COLUMN)) else None, self.MAX_DESCRIPTION_LENGTH),
+                self.truncate_string(row.get(CAUSE_OF_DEATH_COLUMN) if not pd.isna(row.get(CAUSE_OF_DEATH_COLUMN)) else None, self.MAX_CAUSE_OF_DEATH_LENGTH)
             ))
 
         # Batch insert
